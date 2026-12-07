@@ -8,35 +8,36 @@ use crate::anim;
 use crate::icons::{self, Icon};
 use crate::theme::{blend, Role, ThemePalette};
 use egui::{pos2, vec2, Align2, Color32, CornerRadius, FontId, Frame, Margin, Rect, Sense, Stroke, StrokeKind, Ui};
+use std::borrow::Cow;
 
 /// A single item inside an `AnimatedMenu`.
 #[derive(Clone, Debug)]
 pub enum MenuEntry {
     Command {
         id: &'static str,
-        label: String,
+        label: Cow<'static, str>,
         icon: Option<Icon>,
-        shortcut: String,
+        shortcut: Cow<'static, str>,
         role: Option<Role>,
         enabled: bool,
     },
     Check {
         id: &'static str,
-        label: String,
+        label: Cow<'static, str>,
         checked: bool,
-        shortcut: String,
+        shortcut: Cow<'static, str>,
     },
     Separator,
-    Section(String),
+    Section(Cow<'static, str>),
 }
 
 impl MenuEntry {
-    pub fn command(id: &'static str, label: impl Into<String>) -> Self {
+    pub fn command(id: &'static str, label: impl Into<Cow<'static, str>>) -> Self {
         Self::Command {
             id,
             label: label.into(),
             icon: None,
-            shortcut: String::new(),
+            shortcut: Cow::Borrowed(""),
             role: None,
             enabled: true,
         }
@@ -49,7 +50,7 @@ impl MenuEntry {
         self
     }
 
-    pub fn with_shortcut(mut self, sc: impl Into<String>) -> Self {
+    pub fn with_shortcut(mut self, sc: impl Into<Cow<'static, str>>) -> Self {
         match &mut self {
             Self::Command { shortcut, .. } | Self::Check { shortcut, .. } => *shortcut = sc.into(),
             _ => {}
@@ -64,13 +65,17 @@ impl MenuEntry {
         self
     }
 
-    pub fn check(id: &'static str, label: impl Into<String>, checked: bool) -> Self {
+    pub fn check(id: &'static str, label: impl Into<Cow<'static, str>>, checked: bool) -> Self {
         Self::Check {
             id,
             label: label.into(),
             checked,
-            shortcut: String::new(),
+            shortcut: Cow::Borrowed(""),
         }
+    }
+
+    pub fn section(title: impl Into<Cow<'static, str>>) -> Self {
+        Self::Section(title.into())
     }
 }
 
@@ -107,13 +112,15 @@ pub fn show_menu_body(
                     }
                     MenuEntry::Section(title) => {
                         let (r, _) = ui.allocate_exact_size(vec2(width, 20.0), Sense::hover());
-                        ui.painter().text(
-                            pos2(r.min.x + 12.0, r.center().y),
-                            Align2::LEFT_CENTER,
-                            title.to_uppercase(),
-                            FontId::proportional(10.0),
-                            palette.fg_subtle,
-                        );
+                        if ui.is_rect_visible(r) {
+                            ui.painter().text(
+                                pos2(r.min.x + 12.0, r.center().y),
+                                Align2::LEFT_CENTER,
+                                title.to_uppercase(),
+                                FontId::proportional(10.0),
+                                palette.fg_subtle,
+                            );
+                        }
                     }
                     MenuEntry::Command {
                         id,
@@ -161,7 +168,7 @@ pub fn show_menu_body(
                         ui.painter().text(
                             pos2(r.min.x + 36.0, r.center().y),
                             Align2::LEFT_CENTER,
-                            label,
+                            label.as_ref(),
                             FontId::proportional(12.5),
                             fg,
                         );
@@ -169,7 +176,7 @@ pub fn show_menu_body(
                             ui.painter().text(
                                 pos2(r.max.x - 10.0, r.center().y),
                                 Align2::RIGHT_CENTER,
-                                shortcut,
+                                shortcut.as_ref(),
                                 FontId::proportional(11.0),
                                 palette.fg_subtle,
                             );
@@ -199,7 +206,7 @@ pub fn show_menu_body(
                         ui.painter().text(
                             pos2(r.min.x + 36.0, r.center().y),
                             Align2::LEFT_CENTER,
-                            label,
+                            label.as_ref(),
                             FontId::proportional(12.5),
                             palette.fg,
                         );
@@ -207,7 +214,7 @@ pub fn show_menu_body(
                             ui.painter().text(
                                 pos2(r.max.x - 10.0, r.center().y),
                                 Align2::RIGHT_CENTER,
-                                shortcut,
+                                shortcut.as_ref(),
                                 FontId::proportional(11.0),
                                 palette.fg_subtle,
                             );

@@ -29,6 +29,9 @@ pub fn modern_button(
     let w = (text_w + icon_w + 24.0).max(68.0);
     let h = 30.0;
     let (rect, resp) = ui.allocate_exact_size(vec2(w, h), Sense::click());
+    if !ui.is_rect_visible(rect) {
+        return resp;
+    }
 
     let id = ui.scope_id().with(("mr_btn", label, role));
     let hov_t = anim::animate_hover(ui.ctx(), id, resp.hovered());
@@ -94,6 +97,9 @@ pub fn segmented_pill(
     let total_w = seg_w * count as f32;
     let h = 28.0;
     let (rect, _) = ui.allocate_exact_size(vec2(total_w, h), Sense::hover());
+    if !ui.is_rect_visible(rect) {
+        return false;
+    }
 
     ui.painter().rect_filled(rect, CornerRadius::same(14), palette.surface_alt);
     ui.painter().rect_stroke(rect, CornerRadius::same(14), Stroke::new(1.0, palette.border), StrokeKind::Inside);
@@ -132,16 +138,18 @@ pub fn fluent_switch(ui: &mut Ui, palette: &ThemePalette, label: &str, on: &mut 
     let resp = ui
         .horizontal(|ui| {
             let (track, r) = ui.allocate_exact_size(vec2(38.0, 20.0), Sense::click());
-            let t = anim::animate_bool(ui.ctx(), ui.scope_id().with(("mr_sw", label)), *on, 0.14);
-            let bg = blend(palette.surface_alt, palette.primary, t);
-            let stroke = blend(palette.border_strong, palette.primary, t);
-            ui.painter().rect_filled(track, CornerRadius::same(10), bg);
-            ui.painter().rect_stroke(track, CornerRadius::same(10), Stroke::new(1.0, stroke), StrokeKind::Inside);
+            if ui.is_rect_visible(track) {
+                let t = anim::animate_bool(ui.ctx(), ui.scope_id().with(("mr_sw", label)), *on, 0.14);
+                let bg = blend(palette.surface_alt, palette.primary, t);
+                let stroke = blend(palette.border_strong, palette.primary, t);
+                ui.painter().rect_filled(track, CornerRadius::same(10), bg);
+                ui.painter().rect_stroke(track, CornerRadius::same(10), Stroke::new(1.0, stroke), StrokeKind::Inside);
 
-            let knob_x = track.min.x + 10.0 + t * (track.width() - 20.0);
-            let knob_r = if r.hovered() { 7.0 } else { 6.2 };
-            let knob_col = blend(palette.fg_muted, palette.role_text(Role::Primary), t);
-            ui.painter().circle_filled(pos2(knob_x, track.center().y), knob_r, knob_col);
+                let knob_x = track.min.x + 10.0 + t * (track.width() - 20.0);
+                let knob_r = if r.hovered() { 7.0 } else { 6.2 };
+                let knob_col = blend(palette.fg_muted, palette.role_text(Role::Primary), t);
+                ui.painter().circle_filled(pos2(knob_x, track.center().y), knob_r, knob_col);
+            }
 
             ui.add_space(4.0);
             let lbl_r = ui.add(egui::Label::new(egui::RichText::new(label).size(12.5).color(palette.fg)).sense(Sense::click()));
@@ -160,6 +168,9 @@ pub fn fluent_switch(ui: &mut Ui, palette: &ThemePalette, label: &str, on: &mut 
 pub fn chip(ui: &mut Ui, palette: &ThemePalette, label: &str, selected: bool) -> Response {
     let w = (label.chars().count() as f32 * 6.8 + 18.0).max(46.0);
     let (rect, resp) = ui.allocate_exact_size(vec2(w, 24.0), Sense::click());
+    if !ui.is_rect_visible(rect) {
+        return resp;
+    }
     let hov_t = anim::animate_hover(ui.ctx(), ui.scope_id().with(("mr_chip", label)), resp.hovered());
     let bg = if selected {
         palette.role_subtle_bg(Role::Primary)
@@ -180,6 +191,9 @@ pub fn progress_bar(ui: &mut Ui, palette: &ThemePalette, fraction: f32, role: Ro
     let frac = fraction.clamp(0.0, 1.0);
     let h = if show_percent { 18.0 } else { 8.0 };
     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width().max(80.0), h), Sense::hover());
+    if !ui.is_rect_visible(rect) {
+        return;
+    }
     let r = CornerRadius::same((h * 0.5) as u8);
     ui.painter().rect_filled(rect, r, palette.surface_alt);
     ui.painter().rect_stroke(rect, r, Stroke::new(1.0, palette.border), StrokeKind::Inside);

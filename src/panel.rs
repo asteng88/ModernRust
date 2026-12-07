@@ -69,13 +69,15 @@ pub fn edge_collapse_tab(ui: &mut Ui, palette: &ThemePalette, collapsed: &mut bo
         vec2(18.0, tab_h),
     );
     let resp = ui.interact(tab_rect, ui.scope_id().with(("mr_edge_tab", label)), Sense::click());
-    let bg = if resp.hovered() { palette.surface_hover } else { palette.surface };
-    let cr = CornerRadius { nw: 8, sw: 8, ne: 0, se: 0 };
-    ui.painter().rect_filled(tab_rect, cr, bg);
-    ui.painter().rect_stroke(tab_rect, cr, Stroke::new(1.0, palette.border), StrokeKind::Inside);
-    let ic = if *collapsed { Icon::ChevronLeft } else { Icon::ChevronRight };
-    let col = if resp.hovered() || *collapsed { palette.primary } else { palette.fg_muted };
-    icons::draw(ui.painter(), egui::Rect::from_center_size(tab_rect.center(), vec2(12.0, 12.0)), ic, col, palette.primary);
+    if ui.is_rect_visible(tab_rect) {
+        let bg = if resp.hovered() { palette.surface_hover } else { palette.surface };
+        let cr = CornerRadius { nw: 8, sw: 8, ne: 0, se: 0 };
+        ui.painter().rect_filled(tab_rect, cr, bg);
+        ui.painter().rect_stroke(tab_rect, cr, Stroke::new(1.0, palette.border), StrokeKind::Inside);
+        let ic = if *collapsed { Icon::ChevronLeft } else { Icon::ChevronRight };
+        let col = if resp.hovered() || *collapsed { palette.primary } else { palette.fg_muted };
+        icons::draw(ui.painter(), egui::Rect::from_center_size(tab_rect.center(), vec2(12.0, 12.0)), ic, col, palette.primary);
+    }
     let tip = if *collapsed { format!("Show {label}") } else { format!("Hide {label}") };
     if resp.on_hover_text(tip).clicked() {
         *collapsed = !*collapsed;

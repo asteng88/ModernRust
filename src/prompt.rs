@@ -5,6 +5,7 @@ use crate::icons::{self, Icon};
 use crate::theme::{Role, ThemePalette};
 use crate::widgets::{modern_button, ButtonVariant};
 use egui::{pos2, vec2, Align2, Area, Color32, Context, CornerRadius, FontId, Frame, Id, Margin, Order, Rect, Sense, Stroke, StrokeKind, Ui};
+use std::time::Duration;
 
 /// Result returned by a `PromptBox`.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -169,7 +170,14 @@ impl ToastStack {
         if self.items.is_empty() {
             return;
         }
-        ctx.request_repaint();
+        // Full-rate repaint only during the 200ms slide-in entrance; throttle to ~30 Hz during
+        // the countdown bar phase so idle apps don't spin at 60-240+ FPS.
+        let any_entering = self.items.iter().any(|t| (now - t.created_at) < 0.20);
+        if any_entering {
+            ctx.request_repaint();
+        } else {
+            ctx.request_repaint_after(Duration::from_millis(33));
+        }
 
         let screen = ctx.content_rect();
         let toast_w = 310.0;

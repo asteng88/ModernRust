@@ -55,7 +55,11 @@ mod tests {
 
     #[test]
     fn all_discovered_svg_icons_rasterize_cleanly() {
-        assert!(Icon::ALL.len() >= 41, "expected at least 41 icons, got {}", Icon::ALL.len());
+        assert!(Icon::ALL.len() >= 700, "expected at least 700 icons, got {}", Icon::ALL.len());
+        assert!(Icon::CATEGORIES.len() >= 14, "expected at least 14 categories");
+        assert_eq!(Icon::from_name("git_branch"), Some(Icon::GitBranch));
+        assert_eq!(Icon::from_name("GitBranch"), Some(Icon::GitBranch));
+        assert_eq!(Icon::GitBranch.snake_name(), "git_branch");
         let p = ThemePreset::FluentLight.palette();
         for &ic in Icon::ALL {
             let img = icons::rasterize_svg(ic.svg_source(), 32, p.fg, p.primary)
@@ -67,5 +71,40 @@ mod tests {
                 ic
             );
         }
+    }
+
+    #[test]
+    fn icon_px_bucketing_reduces_cache_churn() {
+        assert_eq!(icons::quantize_px(13), 14);
+        assert_eq!(icons::quantize_px(14), 14);
+        assert_eq!(icons::quantize_px(33), 36);
+        assert_eq!(icons::quantize_px(35), 36);
+        assert_eq!(icons::quantize_px(65), 72);
+        assert_eq!(icons::quantize_px(500), 256);
+    }
+
+    #[test]
+    fn apply_to_egui_is_idempotent_and_switches_themes() {
+        let ctx = egui::Context::default();
+        let dark = ThemePreset::FluentDark.palette();
+        let light = ThemePreset::FluentLight.palette();
+        dark.apply_to_egui(&ctx);
+        assert!(ctx.global_style().visuals.dark_mode);
+        // Second call hits the palette cache without error
+        dark.apply_to_egui(&ctx);
+        assert!(ctx.global_style().visuals.dark_mode);
+        // Switching theme invalidates cache and updates visuals
+        light.apply_to_egui(&ctx);
+        assert!(!ctx.global_style().visuals.dark_mode);
+    }
+
+    #[test]
+    fn menu_entry_accepts_borrowed_and_owned_strings() {
+        let a = MenuEntry::command("save", "Save").with_shortcut("Ctrl+S");
+        let b = MenuEntry::command("open", String::from("Open")).with_shortcut(String::from("Ctrl+O"));
+        let c = MenuEntry::section("Document");
+        assert!(matches!(a, MenuEntry::Command { .. }));
+        assert!(matches!(b, MenuEntry::Command { .. }));
+        assert!(matches!(c, MenuEntry::Section(_)));
     }
 }

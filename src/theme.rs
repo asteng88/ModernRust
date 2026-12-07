@@ -415,7 +415,14 @@ impl ThemePalette {
     }
 
     /// Applies this ModernRust palette to an `egui::Context`'s global visuals.
+    ///
+    /// Cached per `egui::Context`: calling this inside every frame's `ui()` is a zero-allocation
+    /// no-op unless the active `ThemePalette` actually changed.
     pub fn apply_to_egui(&self, ctx: &egui::Context) {
+        let cache_id = egui::Id::unique("modernrust_applied_palette");
+        if ctx.data(|d| d.get_temp::<ThemePalette>(cache_id)) == Some(*self) {
+            return;
+        }
         let mut v = if self.dark { Visuals::dark() } else { Visuals::light() };
         v.panel_fill = self.surface;
         v.window_fill = self.surface;
@@ -442,5 +449,6 @@ impl ThemePalette {
         v.widgets.active.bg_stroke = Stroke::new(1.5, self.primary);
         v.widgets.active.corner_radius = CornerRadius::same(self.radius_sm);
         ctx.set_visuals(v);
+        ctx.data_mut(|d| d.insert_temp(cache_id, *self));
     }
 }
