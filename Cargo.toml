@@ -14,7 +14,7 @@ exclude = ["docs/screenshots/*"]
 build = "build.rs"
 
 [dependencies]
-egui = "0.37"
+egui = "0.38"
 resvg = { version = "0.45", default-features = false }
 
 [dev-dependencies]
