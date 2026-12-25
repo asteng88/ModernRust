@@ -15,7 +15,7 @@ build = "build.rs"
 
 [dependencies]
 egui = "0.37"
-resvg = { version = "0.45", default-features = false }
+resvg = { version = "0.51", default-features = false }
 
 [dev-dependencies]
 eframe = "0.37"
