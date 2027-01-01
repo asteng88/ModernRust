@@ -58,7 +58,7 @@ jobs:
           ls -lh release-artifacts
 
       - name: Upload crate artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: modernrust-crate
           path: release-artifacts/*
@@ -118,7 +118,7 @@ jobs:
           ls -lh release-artifacts
 
       - name: Upload showcase artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: modernrust-${{ matrix.label }}
           path: release-artifacts/*
